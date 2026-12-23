@@ -1,0 +1,30 @@
+name: RADAR diagnostic V10.3
+
+on:
+  workflow_dispatch:
+    inputs:
+      timeout_seconds:
+        description: "Timeout por solicitud"
+        required: false
+        default: "12"
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run bounded source diagnostics
+        run: python -B collector/github_diagnostic.py --output evidence --timeout "${{ inputs.timeout_seconds }}"
+      - name: Upload anonymous diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: radar-diagnostic-v103
+          path: evidence/diagnostic.json
+          retention-days: 7
